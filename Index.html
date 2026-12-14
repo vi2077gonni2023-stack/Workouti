@@ -1,0 +1,1204 @@
+#Calculation
+Создадим единый HTML файл со встроенными CSS и JavaScript
+single_file_content = '''<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Трекер Тренировок</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+min-height: 100vh;
+padding: 20px;
+}
+
+.container {
+max-width: 1200px;
+margin: 0 auto;
+background: white;
+border-radius: 20px;
+box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+overflow: hidden;
+}
+
+header {
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+color: white;
+padding: 30px;
+text-align: center;
+}
+
+header h1 {
+font-size: 2.5em;
+margin-bottom: 10px;
+}
+
+header p {
+font-size: 1.1em;
+opacity: 0.9;
+}
+
+section {
+padding: 30px;
+border-bottom: 1px solid #eee;
+}
+
+section:last-child {
+border-bottom: none;
+}
+
+h2 {
+color: #333;
+margin-bottom: 20px;
+font-size: 1.8em;
+}
+
+/* Форма */
+.form-group {
+margin-bottom: 15px;
+}
+
+label {
+display: block;
+margin-bottom: 5px;
+color: #555;
+font-weight: 600;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select {
+width: 100%;
+padding: 12px;
+border: 2px solid #ddd;
+border-radius: 8px;
+font-size: 16px;
+transition: border-color 0.3s;
+}
+
+input:focus,
+select:focus {
+outline: none;
+border-color: #667eea;
+}
+
+.btn {
+padding: 12px 30px;
+border: none;
+border-radius: 8px;
+font-size: 16px;
+cursor: pointer;
+transition: all 0.3s;
+font-weight: 600;
+}
+
+.btn-primary {
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+color: white;
+width: 100%;
+margin-top: 10px;
+}
+
+.btn-primary:hover {
+transform: translateY(-2px);
+box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.btn-danger {
+background: #ff4757;
+color: white;
+padding: 8px 15px;
+font-size: 14px;
+}
+
+.btn-danger:hover {
+background: #ff3344;
+}
+
+/* Сетка мышц */
+.muscle-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+gap: 15px;
+margin-top: 20px;
+}
+
+.muscle-card {
+background: #f8f9fa;
+border-radius: 12px;
+padding: 20px;
+border-left: 5px solid #667eea;
+transition: transform 0.3s;
+}
+
+.muscle-card:hover {
+transform: translateY(-5px);
+box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.muscle-name {
+font-size: 1.2em;
+font-weight: 600;
+color: #333;
+margin-bottom: 10px;
+}
+
+.recovery-bar {
+height: 20px;
+background: #e0e0e0;
+border-radius: 10px;
+overflow: hidden;
+margin-bottom: 10px;
+}
+
+.recovery-progress {
+height: 100%;
+border-radius: 10px;
+transition: width 0.5s ease;
+}
+
+.recovery-text {
+font-size: 0.9em;
+color: #666;
+}
+
+.status-recovered {
+border-left-color: #2ed573;
+}
+
+.status-recovering {
+border-left-color: #ffa502;
+}
+
+.status-resting {
+border-left-color: #ff4757;
+}
+
+.progress-recovered {
+background: linear-gradient(90deg, #2ed573, #7bed9f);
+}
+
+.progress-recovering {
+background: linear-gradient(90deg, #ffa502, #ffc048);
+}
+
+.progress-resting {
+background: linear-gradient(90deg, #ff4757, #ff6b81);
+}
+
+/* История тренировок */
+.workout-item {
+background: #f8f9fa;
+border-radius: 12px;
+padding: 20px;
+margin-bottom: 15px;
+border-left: 5px solid #667eea;
+position: relative;
+}
+
+.workout-date {
+font-size: 0.9em;
+color: #666;
+margin-bottom: 8px;
+}
+
+.workout-exercise {
+font-size: 1.3em;
+font-weight: 600;
+color: #333;
+margin-bottom: 10px;
+}
+
+.workout-details {
+display: flex;
+gap: 20px;
+flex-wrap: wrap;
+margin-bottom: 10px;
+}
+
+.detail-item {
+background: white;
+padding: 8px 15px;
+border-radius: 8px;
+font-size: 0.9em;
+color: #555;
+}
+
+.delete-btn {
+position: absolute;
+top: 15px;
+right: 15px;
+}
+
+.no-workouts {
+text-align: center;
+color: #999;
+padding: 40px;
+font-size: 1.1em;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+header h1 {
+font-size: 1.8em;
+}
+
+section {
+padding: 20px;
+}
+
+.muscle-grid {
+grid-template-columns: 1fr;
+}
+
+.workout-details {
+flex-direction: column;
+gap: 10px;
+}
+}
+
+@keyframes slideIn {
+from { transform: translateX(400px); opacity: 0; }
+to { transform: translateX(0); opacity: 1; }
+}
+@keyframes slideOut {
+from { transform: translateX(0); opacity: 1; }
+to { transform: translateX(400px); opacity: 0; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>💪 Трекер Тренировок</h1>
+<p>Планируйте тренировки и отслеживайте восстановление мышц</p>
+</header>
+
+<!-- Форма добавления тренировки -->
+<section class="add-workout-section">
+<h2>Добавить тренировку</h2>
+<form id="workoutForm">
+<div class="form-group">
+<label for="date">Дата:</label>
+<input type="date" id="date" required>
+</div>
+
+<div class="form-group">
+<label for="exercise">Упражнение:</label>
+<input type="text" id="exercise" placeholder="Например: Жим штанги лежа" required>
+</div>
+
+<div class="form-group">
+<label for="muscleGroup">Группа мышц:</label>
+<select id="muscleGroup" required>
+<option value="">Выберите группу мышц</option>
+<option value="chest">Грудь</option>
+<option value="back">Спина</option>
+<option value="shoulders">Плечи</option>
+<option value="biceps">Бицепс</option>
+<option value="triceps">Трицепс</option>
+<option value="legs">Ноги (квадрицепсы)</option>
+<option value="hamstrings">Ноги (бицепс бедра)</option>
+<option value="glutes">Ягодицы</option>
+<option value="calves">Икры</option>
+<option value="abs">Пресс</option>
+<option value="forearms">Предплечья</option>
+</select>
+</div>
+
+<div class="form-group">
+<label for="sets">Подходы:</label>
+<input type="number" id="sets" min="1" placeholder="3" required>
+</div>
+
+<div class="form-group">
+<label for="reps">Повторения:</label>
+<input type="text" id="reps" placeholder="10-12" required>
+</div>
+
+<div class="form-group">
+<label for="weight">Вес (кг):</label>
+<input type="number" id="weight" step="0.5" placeholder="60">
+</div>
+
+<button type="submit" class="btn btn-primary">Добавить тренировку</button>
+</form>
+</section>
+
+<!-- Статус восстановления мышц -->
+<section class="recovery-status-section">
+<h2>📊 Статус восстановления мышц</h2>
+<div id="muscleRecoveryStatus" class="muscle-grid">
+<!-- Здесь будет отображаться статус восстановления -->
+</div>
+</section>
+
+<!-- История тренировок -->
+<section class="history-section">
+<h2>📅 История тренировок</h2>
+<div id="workoutHistory">
+<!-- Здесь будет отображаться история -->
+</div>
+</section>
+</div>
+
+<script>
+// Конфигурация времени восстановления для разных групп мышц (в часах)
+const RECOVERY_TIMES = {
+chest: 72, // Грудь - 3 дня
+back: 72, // Спина - 3 дня
+shoulders: 72, // Плечи - 3 дня
+biceps: 48, // Бицепс - 2 дня
+triceps: 48, // Трицепс - 2 дня
+legs: 96, // Ноги (квадрицепсы) - 4 дня
+hamstrings: 96, // Бицепс бедра - 4 дня
+glutes: 72, // Ягодицы - 3 дня
+calves: 48, // Икры - 2 дня
+abs: 24, // Пресс - 1 день
+forearms: 48 // Предплечья - 2 дня
+};
+
+// Названия групп мышц на русском
+const MUSCLE_NAMES = {
+chest: 'Грудь',
+back: 'Спина',
+shoulders: 'Плечи',
+biceps: 'Бицепс',
+triceps: 'Трицепс',
+legs: 'Ноги (квадрицепсы)',
+hamstrings: 'Ноги (бицепс бедра)',
+glutes: 'Ягодицы',
+calves: 'Икры',
+abs: 'Пресс',
+forearms: 'Предплечья'
+};
+
+// Хранилище данных
+let workouts = JSON.parse(localStorage.getItem('workouts')) || [];
+
+// Инициализация приложения
+document.addEventListener('DOMContentLoaded', function() {
+// Установить сегодняшнюю дату по умолчанию
+document.getElementById('date').valueAsDate = new Date();
+
+// Обработчик формы
+document.getElementById('workoutForm').addEventListener('submit', addWorkout);
+
+// Загрузить данные
+renderWorkoutHistory();
+updateRecoveryStatus();
+});
+
+// Добавить тренировку
+function addWorkout(e) {
+e.preventDefault();
+
+const workout = {
+id: Date.now(),
+date: document.getElementById('date').value,
+exercise: document.getElementById('exercise').value,
+muscleGroup: document.getElementById('muscleGroup').value,
+sets: parseInt(document.getElementById('sets').value),
+reps: document.getElementById('reps').value,
+weight: parseFloat(document.getElementById('weight').value) || 0,
+createdAt: new Date().toISOString()
+};
+
+workouts.push(workout);
+saveWorkouts();
+
+// Очистить форму (кроме даты)
+document.getElementById('exercise').value = '';
+document.getElementById('muscleGroup').value = '';
+document.getElementById('sets').value = '';
+document.getElementById('reps').value = '';
+document.getElementById('weight').value = '';
+
+// Обновить отображение
+renderWorkoutHistory();
+updateRecoveryStatus();
+
+// Показать уведомление
+showNotification('Тренировка добавлена! ✅');
+}
+
+// Сохранить тренировки в localStorage
+function saveWorkouts() {
+localStorage.setItem('workouts', JSON.stringify(workouts));
+}
+
+// Удалить тренировку
+function deleteWorkout(id) {
+if (confirm('Удалить эту тренировку?')) {
+workouts = workouts.filter(w => w.id !== id);
+saveWorkouts();
+renderWorkoutHistory();
+updateRecoveryStatus();
+showNotification('Тренировка удалена 🗑️');
+}
+}
+
+// Рассчитать статус восстановления для каждой группы мышц
+function calculateRecoveryStatus() {
+const status = {};
+const now = new Date();
+
+// Инициализировать все группы мышц
+for (let muscle in MUSCLE_NAMES) {
+status[muscle] = {
+name: MUSCLE_NAMES[muscle],
+recoveryHours: RECOVERY_TIMES[muscle],
+lastWorkout: null,
+hoursSinceLastWorkout: null,
+percentRecovered: 100,
+status: 'recovered' // recovered, recovering, resting
+};
+}
+
+// Найти последнюю тренировку для каждой группы мышц
+workouts.forEach(workout => {
+const muscle = workout.muscleGroup;
+const workoutDate = new Date(workout.date);
+
+if (!status[muscle].lastWorkout || workoutDate > status[muscle].lastWorkout) {
+status[muscle].lastWorkout = workoutDate;
+}
+});
+
+// Рассчитать процент восстановления
+for (let muscle in status) {
+if (status[muscle].lastWorkout) {
+const hoursSince = (now - status[muscle].lastWorkout) / (1000 * 60 * 60);
+status[muscle].hoursSinceLastWorkout = Math.round(hoursSince);
+
+const recoveryHours = status[muscle].recoveryHours;
+const percent = Math.min(100, (hoursSince / recoveryHours) * 100);
+status[muscle].percentRecovered = Math.round(percent);
+
+// Определить статус
+if (percent >= 100) {
+status[muscle].status = 'recovered';
+} else if (percent >= 50) {
+status[muscle].status = 'recovering';
+} else {
+status[muscle].status = 'resting';
+}
+}
+}
+
+return status;
+}
+
+// Обновить отображение статуса восстановления
+function updateRecoveryStatus() {
+const container = document.getElementById('muscleRecoveryStatus');
+const status = calculateRecoveryStatus();
+
+let html = '';
+
+for (let muscle in status) {
+const data = status[muscle];
+const statusClass = status-${data.status}; const progressClass =progress-${data.status};
+
+let timeText = '';
+if (data.lastWorkout) {
+if (data.status === 'recovered') {
+timeText = '✅ Полностью восстановлено';
+} else {
+const hoursLeft = Math.max(0, data.recoveryHours - data.hoursSinceLastWorkout);
+const daysLeft = Math.ceil(hoursLeft / 24);
+timeText = ⏳ Восстановление: ${data.percentRecovered}% (${daysLeft} дн. осталось);
+}
+} else {
+timeText = '📝 Нет тренировок';
+}
+
+html += &lt;div class="muscle-card ${statusClass}">
+<div class="muscle-name">${data.name}&lt;/div&gt; &lt;div class="recovery-bar"&gt; &lt;div class="recovery-progress ${progressClass}" style="width: ${data.percentRecovered}%"&gt;&lt;/div&gt; &lt;/div&gt; &lt;div class="recovery-text"&gt;${timeText}</div>
+</div>
+`;
+}
+
+container.innerHTML = html;
+}
+
+// Отобразить историю тренировок
+function renderWorkoutHistory() {
+const container = document.getElementById('workoutHistory');
+
+if (workouts.length === 0) {
+container.innerHTML = '<div class="no-workouts">Пока нет добавленных тренировок. Начните планировать! 💪</div>';
+return;
+}
+
+// Сортировать по дате (новые сначала)
+const sortedWorkouts = [...workouts].sort((a, b) => {
+return new Date(b.date) - new Date(a.date);
+});
+
+let html = '';
+
+sortedWorkouts.forEach(workout => {
+const date = new Date(workout.date);
+const formattedDate = date.toLocaleDateString('ru-RU', {
+year: 'numeric',
+month: 'long',
+day: 'numeric'
+});
+
+const muscleName = MUSCLE_NAMES[workout.muscleGroup] || workout.muscleGroup;
+
+html += &lt;div class="workout-item"&gt; &lt;button class="btn btn-danger delete-btn" onclick="deleteWorkout(${workout.id})">Удалить</button>
+<div class="workout-date">📅 {workout.exercise}</div>
+<div class="workout-details">
+<div class="detail-item">💪 {workout.sets} подходов</div>
+<div class="detail-item">🔁 {workout.weight ? <div class="detail-item"&gt;⚖️ ${workout.weight} кг</div>: ''} &lt;/div&gt; &lt;/div&gt;;
+});
+
+container.innerHTML = html;
+}
+
+// Показать уведомление
+function showNotification(message) {
+// Создать элемент уведомления
+const notification = document.createElement('div');
+notification.style.cssText = position: fixed; top: 20px; right: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 25px; border-radius: 10px; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3); z-index: 1000; font-weight: 600; animation: slideIn 0.3s ease;;
+notification.textContent = message;
+
+document.body.appendChild(notification);
+
+// Удалить через 3 секунды
+setTimeout(() => {
+notification.style.animation = 'slideOut 0.3s ease';
+setTimeout(() => notification.remove(), 300);
+}, 3000);
+}
+</script>
+</body>
+</html>'''
+
+with open('workout-tracker.html', 'w', encoding='utf-8') as f:
+f.write(single_file_content)
+
+print("✅ workout-tracker.html создан!")
+print("\n📱 Теперь этот ОДИН файл можно:")
+print("1. Открыть на компьютере - двойной клик")
+print("2. Отправить на телефон и открыть в браузере")
+print("3. Загрузить на Netlify Drop (просто перетащить файл)")
+print("4. Загрузить на любой хостинг")
+
+result =
+Создадим единый HTML файл со встроенными CSS и JavaScript
+single_file_content = '''<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Трекер Тренировок</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+min-height: 100vh;
+padding: 20px;
+}
+
+.container {
+max-width: 1200px;
+margin: 0 auto;
+background: white;
+border-radius: 20px;
+box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+overflow: hidden;
+}
+
+header {
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+color: white;
+padding: 30px;
+text-align: center;
+}
+
+header h1 {
+font-size: 2.5em;
+margin-bottom: 10px;
+}
+
+header p {
+font-size: 1.1em;
+opacity: 0.9;
+}
+
+section {
+padding: 30px;
+border-bottom: 1px solid #eee;
+}
+
+section:last-child {
+border-bottom: none;
+}
+
+h2 {
+color: #333;
+margin-bottom: 20px;
+font-size: 1.8em;
+}
+
+/* Форма */
+.form-group {
+margin-bottom: 15px;
+}
+
+label {
+display: block;
+margin-bottom: 5px;
+color: #555;
+font-weight: 600;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select {
+width: 100%;
+padding: 12px;
+border: 2px solid #ddd;
+border-radius: 8px;
+font-size: 16px;
+transition: border-color 0.3s;
+}
+
+input:focus,
+select:focus {
+outline: none;
+border-color: #667eea;
+}
+
+.btn {
+padding: 12px 30px;
+border: none;
+border-radius: 8px;
+font-size: 16px;
+cursor: pointer;
+transition: all 0.3s;
+font-weight: 600;
+}
+
+.btn-primary {
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+color: white;
+width: 100%;
+margin-top: 10px;
+}
+
+.btn-primary:hover {
+transform: translateY(-2px);
+box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.btn-danger {
+background: #ff4757;
+color: white;
+padding: 8px 15px;
+font-size: 14px;
+}
+
+.btn-danger:hover {
+background: #ff3344;
+}
+
+/* Сетка мышц */
+.muscle-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+gap: 15px;
+margin-top: 20px;
+}
+
+.muscle-card {
+background: #f8f9fa;
+border-radius: 12px;
+padding: 20px;
+border-left: 5px solid #667eea;
+transition: transform 0.3s;
+}
+
+.muscle-card:hover {
+transform: translateY(-5px);
+box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.muscle-name {
+font-size: 1.2em;
+font-weight: 600;
+color: #333;
+margin-bottom: 10px;
+}
+
+.recovery-bar {
+height: 20px;
+background: #e0e0e0;
+border-radius: 10px;
+overflow: hidden;
+margin-bottom: 10px;
+}
+
+.recovery-progress {
+height: 100%;
+border-radius: 10px;
+transition: width 0.5s ease;
+}
+
+.recovery-text {
+font-size: 0.9em;
+color: #666;
+}
+
+.status-recovered {
+border-left-color: #2ed573;
+}
+
+.status-recovering {
+border-left-color: #ffa502;
+}
+
+.status-resting {
+border-left-color: #ff4757;
+}
+
+.progress-recovered {
+background: linear-gradient(90deg, #2ed573, #7bed9f);
+}
+
+.progress-recovering {
+background: linear-gradient(90deg, #ffa502, #ffc048);
+}
+
+.progress-resting {
+background: linear-gradient(90deg, #ff4757, #ff6b81);
+}
+
+/* История тренировок */
+.workout-item {
+background: #f8f9fa;
+border-radius: 12px;
+padding: 20px;
+margin-bottom: 15px;
+border-left: 5px solid #667eea;
+position: relative;
+}
+
+.workout-date {
+font-size: 0.9em;
+color: #666;
+margin-bottom: 8px;
+}
+
+.workout-exercise {
+font-size: 1.3em;
+font-weight: 600;
+color: #333;
+margin-bottom: 10px;
+}
+
+.workout-details {
+display: flex;
+gap: 20px;
+flex-wrap: wrap;
+margin-bottom: 10px;
+}
+
+.detail-item {
+background: white;
+padding: 8px 15px;
+border-radius: 8px;
+font-size: 0.9em;
+color: #555;
+}
+
+.delete-btn {
+position: absolute;
+top: 15px;
+right: 15px;
+}
+
+.no-workouts {
+text-align: center;
+color: #999;
+padding: 40px;
+font-size: 1.1em;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+header h1 {
+font-size: 1.8em;
+}
+
+section {
+padding: 20px;
+}
+
+.muscle-grid {
+grid-template-columns: 1fr;
+}
+
+.workout-details {
+flex-direction: column;
+gap: 10px;
+}
+}
+
+@keyframes slideIn {
+from { transform: translateX(400px); opacity: 0; }
+to { transform: translateX(0); opacity: 1; }
+}
+@keyframes slideOut {
+from { transform: translateX(0); opacity: 1; }
+to { transform: translateX(400px); opacity: 0; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>💪 Трекер Тренировок</h1>
+<p>Планируйте тренировки и отслеживайте восстановление мышц</p>
+</header>
+
+<!-- Форма добавления тренировки -->
+<section class="add-workout-section">
+<h2>Добавить тренировку</h2>
+<form id="workoutForm">
+<div class="form-group">
+<label for="date">Дата:</label>
+<input type="date" id="date" required>
+</div>
+
+<div class="form-group">
+<label for="exercise">Упражнение:</label>
+<input type="text" id="exercise" placeholder="Например: Жим штанги лежа" required>
+</div>
+
+<div class="form-group">
+<label for="muscleGroup">Группа мышц:</label>
+<select id="muscleGroup" required>
+<option value="">Выберите группу мышц</option>
+<option value="chest">Грудь</option>
+<option value="back">Спина</option>
+<option value="shoulders">Плечи</option>
+<option value="biceps">Бицепс</option>
+<option value="triceps">Трицепс</option>
+<option value="legs">Ноги (квадрицепсы)</option>
+<option value="hamstrings">Ноги (бицепс бедра)</option>
+<option value="glutes">Ягодицы</option>
+<option value="calves">Икры</option>
+<option value="abs">Пресс</option>
+<option value="forearms">Предплечья</option>
+</select>
+</div>
+
+<div class="form-group">
+<label for="sets">Подходы:</label>
+<input type="number" id="sets" min="1" placeholder="3" required>
+</div>
+
+<div class="form-group">
+<label for="reps">Повторения:</label>
+<input type="text" id="reps" placeholder="10-12" required>
+</div>
+
+<div class="form-group">
+<label for="weight">Вес (кг):</label>
+<input type="number" id="weight" step="0.5" placeholder="60">
+</div>
+
+<button type="submit" class="btn btn-primary">Добавить тренировку</button>
+</form>
+</section>
+
+<!-- Статус восстановления мышц -->
+<section class="recovery-status-section">
+<h2>📊 Статус восстановления мышц</h2>
+<div id="muscleRecoveryStatus" class="muscle-grid">
+<!-- Здесь будет отображаться статус восстановления -->
+</div>
+</section>
+
+<!-- История тренировок -->
+<section class="history-section">
+<h2>📅 История тренировок</h2>
+<div id="workoutHistory">
+<!-- Здесь будет отображаться история -->
+</div>
+</section>
+</div>
+
+<script>
+// Конфигурация времени восстановления для разных групп мышц (в часах)
+const RECOVERY_TIMES = {
+chest: 72, // Грудь - 3 дня
+back: 72, // Спина - 3 дня
+shoulders: 72, // Плечи - 3 дня
+biceps: 48, // Бицепс - 2 дня
+triceps: 48, // Трицепс - 2 дня
+legs: 96, // Ноги (квадрицепсы) - 4 дня
+hamstrings: 96, // Бицепс бедра - 4 дня
+glutes: 72, // Ягодицы - 3 дня
+calves: 48, // Икры - 2 дня
+abs: 24, // Пресс - 1 день
+forearms: 48 // Предплечья - 2 дня
+};
+
+// Названия групп мышц на русском
+const MUSCLE_NAMES = {
+chest: 'Грудь',
+back: 'Спина',
+shoulders: 'Плечи',
+biceps: 'Бицепс',
+triceps: 'Трицепс',
+legs: 'Ноги (квадрицепсы)',
+hamstrings: 'Ноги (бицепс бедра)',
+glutes: 'Ягодицы',
+calves: 'Икры',
+abs: 'Пресс',
+forearms: 'Предплечья'
+};
+
+// Хранилище данных
+let workouts = JSON.parse(localStorage.getItem('workouts')) || [];
+
+// Инициализация приложения
+document.addEventListener('DOMContentLoaded', function() {
+// Установить сегодняшнюю дату по умолчанию
+document.getElementById('date').valueAsDate = new Date();
+
+// Обработчик формы
+document.getElementById('workoutForm').addEventListener('submit', addWorkout);
+
+// Загрузить данные
+renderWorkoutHistory();
+updateRecoveryStatus();
+});
+
+// Добавить тренировку
+function addWorkout(e) {
+e.preventDefault();
+
+const workout = {
+id: Date.now(),
+date: document.getElementById('date').value,
+exercise: document.getElementById('exercise').value,
+muscleGroup: document.getElementById('muscleGroup').value,
+sets: parseInt(document.getElementById('sets').value),
+reps: document.getElementById('reps').value,
+weight: parseFloat(document.getElementById('weight').value) || 0,
+createdAt: new Date().toISOString()
+};
+
+workouts.push(workout);
+saveWorkouts();
+
+// Очистить форму (кроме даты)
+document.getElementById('exercise').value = '';
+document.getElementById('muscleGroup').value = '';
+document.getElementById('sets').value = '';
+document.getElementById('reps').value = '';
+document.getElementById('weight').value = '';
+
+// Обновить отображение
+renderWorkoutHistory();
+updateRecoveryStatus();
+
+// Показать уведомление
+showNotification('Тренировка добавлена! ✅');
+}
+
+// Сохранить тренировки в localStorage
+function saveWorkouts() {
+localStorage.setItem('workouts', JSON.stringify(workouts));
+}
+
+// Удалить тренировку
+function deleteWorkout(id) {
+if (confirm('Удалить эту тренировку?')) {
+workouts = workouts.filter(w => w.id !== id);
+saveWorkouts();
+renderWorkoutHistory();
+updateRecoveryStatus();
+showNotification('Тренировка удалена 🗑️');
+}
+}
+
+// Рассчитать статус восстановления для каждой группы мышц
+function calculateRecoveryStatus() {
+const status = {};
+const now = new Date();
+
+// Инициализировать все группы мышц
+for (let muscle in MUSCLE_NAMES) {
+status[muscle] = {
+name: MUSCLE_NAMES[muscle],
+recoveryHours: RECOVERY_TIMES[muscle],
+lastWorkout: null,
+hoursSinceLastWorkout: null,
+percentRecovered: 100,
+status: 'recovered' // recovered, recovering, resting
+};
+}
+
+// Найти последнюю тренировку для каждой группы мышц
+workouts.forEach(workout => {
+const muscle = workout.muscleGroup;
+const workoutDate = new Date(workout.date);
+
+if (!status[muscle].lastWorkout || workoutDate > status[muscle].lastWorkout) {
+status[muscle].lastWorkout = workoutDate;
+}
+});
+
+// Рассчитать процент восстановления
+for (let muscle in status) {
+if (status[muscle].lastWorkout) {
+const hoursSince = (now - status[muscle].lastWorkout) / (1000 * 60 * 60);
+status[muscle].hoursSinceLastWorkout = Math.round(hoursSince);
+
+const recoveryHours = status[muscle].recoveryHours;
+const percent = Math.min(100, (hoursSince / recoveryHours) * 100);
+status[muscle].percentRecovered = Math.round(percent);
+
+// Определить статус
+if (percent >= 100) {
+status[muscle].status = 'recovered';
+} else if (percent >= 50) {
+status[muscle].status = 'recovering';
+} else {
+status[muscle].status = 'resting';
+}
+}
+}
+
+return status;
+}
+
+// Обновить отображение статуса восстановления
+function updateRecoveryStatus() {
+const container = document.getElementById('muscleRecoveryStatus');
+const status = calculateRecoveryStatus();
+
+let html = '';
+
+for (let muscle in status) {
+const data = status[muscle];
+const statusClass = status-${data.status}; const progressClass =progress-${data.status};
+
+let timeText = '';
+if (data.lastWorkout) {
+if (data.status === 'recovered') {
+timeText = '✅ Полностью восстановлено';
+} else {
+const hoursLeft = Math.max(0, data.recoveryHours - data.hoursSinceLastWorkout);
+const daysLeft = Math.ceil(hoursLeft / 24);
+timeText = ⏳ Восстановление:${data.percentRecovered}% (${daysLeft} дн. осталось);
+}
+} else {
+timeText = '📝 Нет тренировок';
+}
+
+html += &lt;div class="muscle-card${statusClass}">
+<div class="muscle-name">{progressClass}" style="width: {timeText}</div>
+</div>
+`;
+}
+
+container.innerHTML = html;
+}
+
+// Отобразить историю тренировок
+function renderWorkoutHistory() {
+const container = document.getElementById('workoutHistory');
+
+if (workouts.length === 0) {
+container.innerHTML = '<div class="no-workouts">Пока нет добавленных тренировок. Начните планировать! 💪</div>';
+return;
+}
+
+// Сортировать по дате (новые сначала)
+const sortedWorkouts = [...workouts].sort((a, b) => {
+return new Date(b.date) - new Date(a.date);
+});
+
+let html = '';
+
+sortedWorkouts.forEach(workout => {
+const date = new Date(workout.date);
+const formattedDate = date.toLocaleDateString('ru-RU', {
+year: 'numeric',
+month: 'long',
+day: 'numeric'
+});
+
+const muscleName = MUSCLE_NAMES[workout.muscleGroup] || workout.muscleGroup;
+
+html += &lt;div class="workout-item"&gt; &lt;button class="btn btn-danger delete-btn" onclick="deleteWorkout(${workout.id})">Удалить</button>
+<div class="workout-date">📅 ${formattedDate}&lt;/div&gt; &lt;div class="workout-exercise"&gt;${workout.exercise}</div>
+<div class="workout-details">
+<div class="detail-item">💪 ${muscleName}&lt;/div&gt; &lt;div class="detail-item"&gt;🔄 ${workout.sets} подходов</div>
+<div class="detail-item">🔁 ${workout.reps} повторений&lt;/div&gt; ${workout.weight ? <div class="detail-item"&gt;⚖️${workout.weight} кг</div>: ''} &lt;/div&gt; &lt;/div&gt;;
+});
+
+container.innerHTML = html;
+}
+
+// Показать уведомление
+function showNotification(message) {
+// Создать элемент уведомления
+const notification = document.createElement('div');
+notification.style.cssText = position: fixed; top: 20px; right: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 25px; border-radius: 10px; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3); z-index: 1000; font-weight: 600; animation: slideIn 0.3s ease;;
+notification.textContent = message;
+
+document.body.appendChild(notification);
+
+// Удалить через 3 секунды
+setTimeout(() => {
+notification.style.animation = 'slideOut 0.3s ease';
+setTimeout(() => notification.remove(), 300);
+}, 3000);
+}
+</script>
+</body>
+</html>'''
+
+with open('workout-tracker.html', 'w', encoding='utf-8') as f:
+f.write(single_file_content)
+
+print("✅ workout-tracker.html создан!")
+print("\n📱 Теперь этот ОДИН файл можно:")
+print("1. Открыть на компьютере - двойной клик")
+print("2. Отправить на телефон и открыть в браузере")
+print("3. Загрузить на Netlify Drop (просто перетащить файл)")
+print("4. Загрузить на любой хостинг")
+
+#Return
+✅ workout-tracker.html создан!
+
+📱 Теперь этот ОДИН файл можно:
+1. Открыть на компьютере - двойной клик
+2. Отправить на телефон и открыть в браузере
+3. Загрузить на Netlify Drop (просто перетащить файл)
+4. Загрузить на любой хостинг
